@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const files=['index.html','styles.css','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','src/app.js','src/domain.js','src/db.js','src/backup.js','src/updates.js','scripts/release.mjs'];
+const files=['index.html','styles.css','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','src/app.js','src/domain.js','src/db.js','src/backup.js','src/updates.js','src/tasks.js','src/tasks-ui.js','scripts/release.mjs'];
 const pkg=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 const hash=createHash('sha256').update(pkg.version);for(const f of files)hash.update(await readFile(resolve(root,f)));const build=hash.digest('hex').slice(0,12);
 await writeFile(resolve(root,'src/version.js'),`export const VERSION = ${JSON.stringify(pkg.version+'+'+build)};\n`);
