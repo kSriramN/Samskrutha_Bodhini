@@ -40,6 +40,12 @@ export function progress(tasks, selectedDay, period, today = localDay()) {
     day = shiftDay(day, -1);
   }
 
+  let longest=0, run=0, previous=null;
+  for(const active of [...counts.keys()].filter(d=>d<=today).sort()){
+    run=previous&&shiftDay(previous,1)===active?run+1:1;
+    longest=Math.max(longest,run);previous=active;
+  }
+  const lifetime=[...counts.values()].reduce((a,b)=>a+b,0);
   const date = calendarDate(selectedDay);
   const start = period === 'week'
     ? shiftDay(selectedDay, -((date.getDay() + 6) % 7))
@@ -54,5 +60,5 @@ export function progress(tasks, selectedDay, period, today = localDay()) {
     days.push({day, completed: count, points: count * POINTS});
     if (day === end) break;
   }
-  return {streak, days, completed, points: completed * POINTS};
+  return {streak, longest, lifetime, lifetimePoints:lifetime*POINTS, days, completed, points: completed * POINTS};
 }

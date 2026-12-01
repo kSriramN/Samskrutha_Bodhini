@@ -1,4 +1,4 @@
-import {normalize} from './domain.js';
+import {normalize, createId} from './domain.js';
 import {calendarDate, localDay, progress} from './tasks.js';
 
 export function setupTasks({db, refresh, toast, errorText, isReady}) {
@@ -73,7 +73,7 @@ export function setupTasks({db, refresh, toast, errorText, isReady}) {
     const summary = progress(tasks, day, period, today);
     const daily = summary.days.find(row => row.day === day);
     const visible = tasks.filter(task => task.day === day).sort((a,b) => a.title.localeCompare(b.title));
-    $('streak').textContent = `${summary.streak}-day streak`;
+    $('streak').textContent = `${summary.streak}-day streak · Best ${summary.longest} · ${summary.lifetimePoints} lifetime XP`;
     $('daySummary').textContent = `${daily.completed} of ${visible.length} completed · ${daily.points} points`;
     $('noTasks').hidden = visible.length > 0;
     $('taskList').replaceChildren(...visible.map(task => {
@@ -138,7 +138,7 @@ export function setupTasks({db, refresh, toast, errorText, isReady}) {
   $('taskForm').onsubmit = async event => {
     event.preventDefault();
     const task = {
-      id: editing?.id ?? crypto.randomUUID(),
+      id: editing?.id ?? createId(),
       title: normalize($('taskTitle').value),
       day: $('editTaskDay').value,
       completed: editing?.completed ?? false,

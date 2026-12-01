@@ -11,8 +11,9 @@ export class IndexedLibrary {
     this.db.onversionchange=()=>{this.db.close();this.db=null;};
   }
   async snapshot(){await this.open();const t=this.db.transaction(['entries','tasks','meta'],'readonly');const d=done(t);const [entries,tasks,meta]=await Promise.all([req(t.objectStore('entries').getAll()),req(t.objectStore('tasks').getAll()),req(t.objectStore('meta').get('state'))]);await d;return {entries,tasks,meta:meta??{...initial}};}
-  async change(operation){await this.open();const t=this.db.transaction(['entries','tasks','meta'],'readwrite');const d=done(t);const m=t.objectStore('meta');try{const state=await req(m.get('state'))??{...initial};const changed=await operation(t.objectStore('entries'),t.objectStore('tasks'));if(changed!==false){state.revision++;m.put(state);}await d;return state;}catch(e){try{t.abort();}catch{}await d.catch(()=>{});throw e;}}
+  async change(operation){await this.open();const t=this.db.transaction(['entries','tasks','meta'],'readwrite');const d=done(t);const m=t.objectStore('meta');try{const state=await req(m.get('state'))??{...initial};const changed=await operation(t.objectStore('entries'),t.objectStore('tasks'));if(changed!==false){state.revision+=typeof changed==='number'?changed:1;m.put(state);}await d;return state;}catch(e){try{t.abort();}catch{}await d.catch(()=>{});throw e;}}
   async save(entry){validateEntry(entry);return this.change(s=>s.put(entry));}
+  async saveMany(entries){entries.forEach(validateEntry);return this.change(s=>{for(const entry of entries)s.add(entry);return entries.length;});}
   async remove(id){return this.change(s=>s.delete(id));}
   async saveTask(task, editing) {
     validateTask(task);

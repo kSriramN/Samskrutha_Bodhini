@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {quickEntries} from '../src/domain.js';import {progress} from '../src/tasks.js';
+test('quick add requires only title and category',()=>{let n=0;const rows=quickEntries('रामः\n  गच्छति\n','Noun',()=>String(++n),100);assert.equal(rows.length,2);assert.equal(rows[0].category,'Noun');assert.deepEqual(rows[1].meanings,[]);assert.throws(()=>quickEntries('word','',()=> 'x'));});
+test('longest and lifetime points',()=>{const r=progress([{day:'2026-12-01',completed:true},{day:'2026-12-02',completed:true},{day:'2026-11-25',completed:true}],'2026-12-02','week','2026-12-02');assert.equal(r.longest,2);assert.equal(r.streak,2);assert.equal(r.lifetimePoints,30);});

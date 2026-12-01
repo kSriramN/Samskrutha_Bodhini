@@ -24,3 +24,5 @@
 .progress-table th,.progress-table td{text-align:end;padding:10px 14px;border-top:1px solid var(--line)}
 .progress-table th:first-child,.progress-table td:first-child{text-align:start}
 @media(max-width:380px){.task-row{flex-wrap:wrap}.task-row label{flex-basis:100%}}
+
+.quick-form{display:grid;gap:8px;margin:12px 0 16px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px}.quick-form label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.quick-form input,.quick-form textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:white;color:#202124;padding:9px 11px;font-size:16px}.quick-form textarea{resize:vertical}.quick-actions{display:flex;justify-content:space-between;align-items:center}.compact-entry{min-height:52px;padding:9px 14px}.compact-entry .entry-icon{display:none}.compact-entry .entry-title{font-size:18px}.compact-entry .entry-meta{margin-top:2px}.compact-entry .entry-meaning{margin-top:2px}
