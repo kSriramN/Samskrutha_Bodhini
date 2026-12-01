@@ -1,0 +1,7 @@
+export class AppUpdates {
+  constructor(onReady){this.onReady=onReady;this.registration=null;this.applying=false;}
+  async start(){if(!('serviceWorker' in navigator))return false;this.registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(this.applying)location.reload();});this.registration.addEventListener('updatefound',()=>this.watch(this.registration.installing));if(this.registration.installing)this.watch(this.registration.installing);if(this.registration.waiting)this.onReady();return true;}
+  watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)this.onReady();});}
+  async check(){if(!this.registration)throw Error('Offline updates require HTTPS or localhost.');if(this.registration.waiting)return 'ready';await this.registration.update();const worker=this.registration.installing;if(worker){await new Promise((resolve,reject)=>{const check=()=>{if(worker.state==='installed'||worker.state==='activated')resolve();else if(worker.state==='redundant')reject(Error('Update download failed. Try again.'));};worker.addEventListener('statechange',check);check();});}return this.registration.waiting?'ready':'current';}
+  apply(){const worker=this.registration?.waiting;if(!worker)return false;this.applying=true;worker.postMessage({type:'SKIP_WAITING'});return true;}
+}

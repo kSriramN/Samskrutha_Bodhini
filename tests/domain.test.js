@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {validateEntry,filterEntries,tagsFrom,backupDue,pendingChanges} from '../src/domain.js';
+import {decodeBackup} from '../src/backup.js';
+const word={id:'1',kind:'word',title:'गच्छति',category:'Verb',meanings:[{language:'Telugu',text:'వెళ్తాడు'},{language:'English',text:'goes'}],tags:['daily'],notes:'',image:null,favorite:true,createdAt:1,updatedAt:2};
+test('multilingual search and category/tag filtering',()=>{assert.equal(filterEntries([word],{query:'వెళ్తాడు',category:'verb',tag:'DAILY'}).length,1);assert.equal(filterEntries([word],{query:'goes daily',view:'favorites'}).length,1);assert.equal(filterEntries([word],{view:'images'}).length,0);assert.equal(filterEntries([word],{query:'missing'}).length,0);});
+test('tag deduplication',()=>assert.deepEqual(tagsFrom('daily, Daily, , व्याकरणम्'),['Daily','व्याकरणम्']));
+test('image references need a supported image',()=>{assert.throws(()=>validateEntry({...word,kind:'image'}));assert.throws(()=>validateEntry({...word,image:new Blob(['a'],{type:'image/svg+xml'})}));assert.doesNotThrow(()=>validateEntry({...word,kind:'image',image:new Blob(['a'],{type:'image/png'})}));});
+test('validation rejects invalid fields',()=>{assert.throws(()=>validateEntry({...word,title:''}));assert.throws(()=>validateEntry({...word,meanings:[{language:'',text:'hello'}]}));assert.throws(()=>validateEntry({...word,category:''}));});
+test('backup due at ten mutations since confirmed snapshot',()=>{assert.equal(backupDue({revision:19,backedUpRevision:10}),false);assert.equal(backupDue({revision:20,backedUpRevision:10}),true);assert.equal(pendingChanges({revision:21,backedUpRevision:20}),1);});
+test('backup validation and image reconstruction',async()=>{const wrap=entries=>JSON.stringify({format:'sanskritam-backup',schema:1,entries});const [e]=decodeBackup(wrap([{...word,image:'data:image/png;base64,YWJj'}]));assert.equal(await e.image.text(),'abc');assert.equal(e.image.type,'image/png');assert.throws(()=>decodeBackup(wrap([word,word])));assert.throws(()=>decodeBackup(wrap([{...word,image:'data:text/html;base64,YQ=='}])));assert.throws(()=>decodeBackup('{}'));});
